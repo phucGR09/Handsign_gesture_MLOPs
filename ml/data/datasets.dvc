@@ -1,0 +1,6 @@
+outs:
+- md5: bed2c0890f017cd0783966938866559d.dir
+  size: 252782366
+  nfiles: 19771
+  hash: md5
+  path: datasets
