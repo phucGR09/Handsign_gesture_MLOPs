@@ -1,0 +1,46 @@
+# .github/workflows/ci.yml
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        
+    - name: Run data validation tests
+      run: |
+        python -m pytest tests/test_data_pipeline.py -v
+        
+    - name: Run model tests
+      run: |
+        python -m pytest tests/test_model_pipeline.py -v
+        
+    - name: Run integration tests
+      run: |
+        python -m pytest tests/test_integration.py -v
+        
+    - name: Code quality check
+      run: |
+        flake8 pipeline/ --max-line-length=100
+        black --check pipeline/
+        
+    - name: Security scan
+      run: |
+        safety check
+        bandit -r pipeline/

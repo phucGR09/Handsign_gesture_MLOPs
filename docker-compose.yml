@@ -1,0 +1,92 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    ports: ["8000:8000"]
+    deploy:
+      { resources: { reservations: { devices: [{ capabilities: ["gpu"] }] } } }
+    environment:
+      - MODEL_PATH=/app/models/best.onnx
+    depends_on: [mlflow]
+    
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    command: mlflow server --host 0.0.0.0 --port 5000 --default-artifact-root s3://mlflow/
+    environment:
+      - MLFLOW_S3_ENDPOINT_URL=http://minio:9000
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+    ports: ["5000:5000"]
+    depends_on: [minio]
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # Console
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ./_minio/data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Khởi tạo 1 lần: bucket + user + service account + policy + CORS
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./_minio/init:/init:ro
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local ${MINIO_ENDPOINT} ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD} &&
+      mc mb -p local/${S3_BUCKET} || true &&
+      # user ứng dụng (đăng nhập bằng root rồi tạo user riêng)
+      mc admin user add local dvc_user SUPERSTRONGPASSWORD || true &&
+      # policy tối thiểu cho 1 bucket
+      mc admin policy create local handsign-policy /init/policy.json || true &&
+      mc admin policy attach local handsign-policy --user dvc_user || true &&
+      # service account (sinh ACCESS/SECRET cho app/DVC)
+      mc admin user svcacct add local dvc_user --name dvc-dvc --access-key ${AWS_ACCESS_KEY_ID:-} --secret-key ${AWS_SECRET_ACCESS_KEY:-} || true &&
+      # CORS cho web (PUT/GET từ frontend)
+      mc admin config set local api cors=on || true &&
+      mc anonymous set none local/${S3_BUCKET} || true &&
+      mc anonymous get local/${S3_BUCKET} || true &&
+      mc ilm add local/${S3_BUCKET} --expiry-days 365 || true &&
+      mc ilm ls local/${S3_BUCKET} &&
+      mc anonymous set-json local/${S3_BUCKET} < /init/cors.json || true
+      "
+    environment:
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      S3_BUCKET: ${S3_BUCKET}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [app]
+
+  grafana:
+    image: grafana/grafana
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  minio-data:
+
+networks:
+  handsign-net:
+    driver: bridge

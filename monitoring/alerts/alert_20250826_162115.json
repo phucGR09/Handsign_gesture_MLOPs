@@ -1,0 +1,8 @@
+{
+  "subject": "High Memory Usage",
+  "message": "Memory usage is at 92.7%",
+  "recipients": [
+    "admin@example.com"
+  ],
+  "timestamp": "2025-08-26T16:21:15.648882"
+}

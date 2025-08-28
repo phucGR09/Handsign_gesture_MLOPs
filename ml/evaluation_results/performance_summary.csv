@@ -1,0 +1,7 @@
+Metric,Value
+mAP@0.5,0.9923
+mAP@0.5:0.95,0.8364
+Precision,0.9895
+Recall,0.9962
+Model Size,14.54 MB
+Classes,28

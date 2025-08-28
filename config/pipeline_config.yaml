@@ -1,0 +1,302 @@
+# config/pipeline_config.yaml
+# MLOps Pipeline Configuration
+# This file centralizes all pipeline settings and parameters
+
+# Environment Configuration
+environment:
+  project_name: "handsign-mlops"
+  project_root: "d:/LEARNING/CODE/handsign-mlops"
+  python_version: "3.11.9"
+  cuda_version: "cu121"
+
+# Data Configuration
+data:
+  # Directories
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  incoming_data_dir: "data/incoming"
+  archive_data_dir: "data/archive"
+
+  # Dataset configuration
+  classes:
+    - "A"
+    - "B"
+    - "C"
+    - "D"
+    - "E"
+    - "F"
+    - "G"
+    - "H"
+    - "I"
+    - "J"
+    - "K"
+    - "L"
+    - "M"
+    - "N"
+    - "O"
+    - "P"
+    - "Q"
+    - "R"
+    - "S"
+    - "T"
+    - "U"
+    - "V"
+    - "W"
+    - "X"
+    - "Y"
+    - "Z"
+    - "del"
+    - "space"
+
+  # Data splitting
+  train_split: 0.7
+  val_split: 0.2
+  test_split: 0.1
+
+  # Image validation
+  min_image_size: [224, 224]
+  max_image_size: [2048, 2048]
+  allowed_formats: ["jpg", "jpeg", "png"]
+  min_file_size_kb: 5
+  max_file_size_mb: 10
+
+  # Quality thresholds
+  min_brightness: 30
+  max_brightness: 220
+  min_contrast: 0.3
+  blur_threshold: 100
+
+# Model Configuration
+model:
+  # YOLO settings
+  model_name: "yolo11n.pt"
+  input_size: 640
+  confidence_threshold: 0.25
+  iou_threshold: 0.45
+
+  # Training parameters
+  epochs: 100
+  batch_size: 16
+  patience: 10
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  momentum: 0.937
+
+  # Hyperparameter tuning
+  hyperparameter_trials: 20
+  hyperparameter_timeout: 7200 # 2 hours
+
+  # Performance thresholds
+  min_map50: 0.85
+  min_map50_95: 0.65
+  max_inference_time_ms: 100
+
+# Data Augmentation Configuration
+augmentation:
+  # Augmentation strategies
+  light:
+    horizontal_flip: 0.5
+    vertical_flip: 0.1
+    rotate_limit: 10
+    brightness_limit: 0.1
+    contrast_limit: 0.1
+
+  standard:
+    horizontal_flip: 0.5
+    vertical_flip: 0.2
+    rotate_limit: 15
+    brightness_limit: 0.2
+    contrast_limit: 0.2
+    blur_limit: 3
+    noise_limit: 0.05
+
+  aggressive:
+    horizontal_flip: 0.6
+    vertical_flip: 0.3
+    rotate_limit: 25
+    brightness_limit: 0.3
+    contrast_limit: 0.3
+    blur_limit: 5
+    noise_limit: 0.1
+    elastic_transform: true
+    grid_distortion: true
+
+  # Augmentation multipliers
+  multiplier_light: 1
+  multiplier_standard: 2
+  multiplier_aggressive: 3
+
+# MLflow Configuration
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  experiment_name: "handsign-detection"
+  artifact_location: "mlruns"
+
+  # Model registry
+  model_name: "handsign-yolo-model"
+  staging_stage: "Staging"
+  production_stage: "Production"
+
+  # Logging settings
+  log_models: true
+  log_artifacts: true
+  log_params: true
+  log_metrics: true
+
+# DVC Configuration
+dvc:
+  remote_name: "minio"
+  remote_url: "s3://mlops-data"
+
+  # MinIO settings
+  minio:
+    endpoint_url: "http://localhost:9000"
+    access_key_id: "minioadmin"
+    secret_access_key: "minioadmin"
+    bucket_name: "mlops-data"
+
+# Docker Configuration
+docker:
+  # Base images
+  training_base_image: "pytorch/pytorch:2.5.1-cuda12.1-cudnn9-devel"
+  app_base_image: "python:3.11-slim"
+
+  # Build settings
+  build_timeout: 3600 # 1 hour
+
+  # Container resources
+  training_resources:
+    memory: "8g"
+    cpus: "4"
+    shm_size: "2g"
+
+  app_resources:
+    memory: "2g"
+    cpus: "2"
+
+  # Ports
+  app_port: 8000
+  mlflow_port: 5000
+  prometheus_port: 9090
+  grafana_port: 3000
+
+# Monitoring Configuration
+monitoring:
+  # Prometheus settings
+  prometheus:
+    host: "localhost"
+    port: 9090
+    job_name: "mlops-pipeline"
+    scrape_interval: "15s"
+
+  # Alert thresholds
+  alerts:
+    cpu_threshold: 80
+    memory_threshold: 85
+    disk_threshold: 90
+    model_accuracy_threshold: 0.80
+    inference_time_threshold: 150 # ms
+    error_rate_threshold: 0.05
+
+  # Health check settings
+  health_checks:
+    timeout: 30
+    retries: 3
+    interval: 60
+
+# Pipeline Scheduling
+scheduling:
+  # Cron schedules
+  daily_monitoring: "0 2 * * *" # 2 AM daily
+  weekly_full: "0 1 * * 0" # 1 AM Sundays
+  monthly_retrain: "0 0 1 * *" # 1st of month
+
+  # Trigger conditions
+  triggers:
+    new_data_threshold: 100 # minimum new images
+    performance_decline_threshold: 0.05 # 5% drop
+    data_drift_threshold: 0.1
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+  # Log files
+  main_log: "logs/pipeline.log"
+  error_log: "logs/errors.log"
+  performance_log: "logs/performance.log"
+
+  # Log retention
+  max_log_size_mb: 100
+  backup_count: 5
+
+# Security Configuration
+security:
+  # API keys (use environment variables in production)
+  mlflow_auth: false
+  prometheus_auth: false
+
+  # File permissions
+  data_permissions: "0755"
+  model_permissions: "0644"
+
+  # Network security
+  allowed_hosts: ["localhost", "127.0.0.1"]
+  cors_origins: ["http://localhost:3000", "http://localhost:8000"]
+
+# Performance Configuration
+performance:
+  # Processing limits
+  max_concurrent_jobs: 4
+  max_memory_usage_gb: 16
+  max_disk_usage_gb: 100
+
+  # Timeout settings
+  data_processing_timeout: 3600 # 1 hour
+  training_timeout: 28800 # 8 hours
+  evaluation_timeout: 1800 # 30 minutes
+  deployment_timeout: 1800 # 30 minutes
+
+  # Resource optimization
+  use_mixed_precision: true
+  optimize_for_inference: true
+  cache_enabled: true
+  parallel_processing: true
+
+# Notification Configuration
+notifications:
+  # Email settings (configure SMTP server)
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    username: ""
+    password: ""
+    recipients: []
+
+  # Slack settings
+  slack:
+    enabled: false
+    webhook_url: ""
+    channel: "#mlops-alerts"
+
+  # Teams settings
+  teams:
+    enabled: false
+    webhook_url: ""
+
+# Development Configuration
+development:
+  debug_mode: false
+  verbose_logging: false
+  save_intermediate_results: true
+  skip_validation: false
+
+  # Testing
+  test_data_size: 100
+  mock_external_services: false
+
+  # Development overrides
+  quick_training_epochs: 5
+  small_batch_size: 4

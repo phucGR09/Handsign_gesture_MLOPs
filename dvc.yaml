@@ -1,0 +1,37 @@
+stages:
+  train:
+    cmd: python ml/train.py
+    deps:
+      - ml/train.py
+      - ml/configs/train_config.yaml
+      - ml/data/datasets/
+    outs:
+      - ml/runs/last/weights/
+    metrics:
+      - ml/runs/last/results.csv:
+          cache: false
+
+  eval:
+    cmd: python ml/predict.py
+    deps:
+      - ml/predict.py
+      - ml/configs/predict_config.yaml
+      - ml/runs/last/weights/best.pt
+      - ml/data/datasets/data.yaml
+    metrics:
+      - ml/runs/predict/hand_sign_eval/results.txt:
+          cache: false
+
+  export:
+    cmd: python ml/export.py --weights ml/runs/last/weights/best.pt --format onnx --device cpu
+    deps:
+      - ml/export.py
+      - ml/runs/last/weights/best.pt
+    outs:
+      - models/best.onnx
+
+  register:
+    cmd: python ml/register.py --model_path models/best.onnx --run_name handsign-yolo
+    deps:
+      - ml/register.py
+      - models/best.onnx

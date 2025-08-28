@@ -1,0 +1,29 @@
+# === Model & Dataset ===
+model: yolo11n.pt # pre-trained weights (YOLOv11n - stable)
+data: data/datasets/data.yaml # path to your data.yaml
+
+# === Training Parameters ===
+imgsz: 640 # image size (square)
+epochs: 25 # number of training epochs
+batch: 8 # batch size
+lr0: 0.01 # initial learning rate
+device: 0 # GPU device index (for CUDA)
+workers: 0 # number of dataloader workers
+
+# === Output Settings ===
+project: runs # parent output directory
+name: last # experiment name (inside project/) - sẽ tạo runs/last/
+save_period: 10 # save every n epochs (optional)
+patience: 20 # early stopping patience (optional)
+
+# === Augmentation (optional) ===
+augment:
+  flipud: 0.0
+  fliplr: 0.5
+  mosaic: 1.0
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+
+# === Resume / Fine-tune (optional) ===
+resume: false

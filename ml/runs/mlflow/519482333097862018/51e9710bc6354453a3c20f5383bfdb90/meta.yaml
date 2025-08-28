@@ -1,0 +1,14 @@
+artifact_uri: file:///D:/LEARNING/CODE/handsign-mlops/ml/runs/mlflow/519482333097862018/51e9710bc6354453a3c20f5383bfdb90/artifacts
+end_time: 1755929736575
+entry_point_name: ''
+experiment_id: '519482333097862018'
+lifecycle_stage: active
+run_id: 51e9710bc6354453a3c20f5383bfdb90
+run_name: last2
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1755928802308
+status: 3
+tags: []
+user_id: Van Dai

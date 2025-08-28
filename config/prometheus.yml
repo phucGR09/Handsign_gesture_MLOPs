@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'mlops-pipeline'
+    static_configs:
+      - targets: ['localhost:8001']
+        labels:
+          service: 'pipeline-metrics'
+          
+  - job_name: 'handsign-app'
+    static_configs:
+      - targets: ['handsign-app:8000']
+        labels:
+          service: 'handsign-api'

@@ -1,0 +1,19 @@
+{
+  "dataset_name": "handsign_test_dataset",
+  "version": "1.0.0",
+  "created_date": "2025-08-26",
+  "classes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "total_images": 25,
+  "format": "YOLO",
+  "image_size": [
+    640,
+    480
+  ],
+  "description": "Sample dataset for testing MLOps pipeline"
+}

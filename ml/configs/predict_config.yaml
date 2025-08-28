@@ -1,0 +1,9 @@
+weights: runs/last/weights/best.pt
+source: data/datasets/test/images
+conf: 0.25
+save_txt: true
+save: true
+show: false
+project: runs/predict
+name: hand_sign_eval
+device: "cpu" # Changed to CPU for compatibility

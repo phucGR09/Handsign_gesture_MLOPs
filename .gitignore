@@ -249,3 +249,9 @@ test-results/
 
 # Documentation
 docs/_build/
+
+# MinIO credentials
+.minio/
+minio-data/
+docker-compose.override.yml
+/test_data.txt

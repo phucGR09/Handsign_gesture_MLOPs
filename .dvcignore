@@ -1,3 +1,72 @@
-# Add patterns of files dvc should ignore, which could improve
-# the performance. Learn more at
-# https://dvc.org/doc/user-guide/dvcignore
+# DVC ignore file for handsign gesture MLOps project
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+
+# Cache files
+*.cache
+
+# Editor backup files
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+._*
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Testing artifacts
+.pytest_cache/
+.coverage
+
+# Documentation build
+docs/_build/
+
+# Virtual environments (if accidentally placed in data dirs)
+venv/
+env/
+.env
+
+# Large temporary model files that shouldn't be tracked
+*.tmp.pt
+*.tmp.pth
+*.backup
+*.old
+
+# Annotation tools temporary files
+*.backup.xml
+*.autosave
+
+# Video processing temporary files
+*.mp4.tmp
+*.avi.tmp
+frames_temp/
+
+# Data augmentation cache
+aug_cache/
+transforms_cache/
+
+# Experimental data
+experiments/temp/
+trials/
+
+# Personal notes and drafts
+notes.txt
+TODO.txt
+scratch/

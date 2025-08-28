@@ -1,0 +1,49 @@
+# .github/workflows/model-training.yml
+name: Automated Model Training
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'  # Weekly on Sunday 2 AM
+  workflow_dispatch:     # Manual trigger
+  repository_dispatch:   # External trigger
+    types: [new-data]
+
+jobs:
+  training:
+    runs-on: self-hosted  # Use self-hosted runner with GPU
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup environment
+      run: |
+        source env/bin/activate
+        pip install -r requirements.txt
+        
+    - name: Check for new data
+      id: data_check
+      run: |
+        python pipeline/data_pipeline/ingestion.py
+        
+    - name: Run training pipeline
+      if: steps.data_check.outputs.new_data == 'true'
+      run: |
+        python pipeline/model_pipeline/training.py
+        
+    - name: Model validation
+      run: |
+        python pipeline/model_pipeline/validation.py
+        
+    - name: Deploy to staging
+      if: success()
+      run: |
+        python pipeline/ci_cd/deploy.py --env staging
+        
+    - name: Run integration tests
+      run: |
+        python tests/test_model_serving.py
+        
+    - name: Deploy to production
+      if: success()
+      run: |
+        python pipeline/ci_cd/deploy.py --env production
